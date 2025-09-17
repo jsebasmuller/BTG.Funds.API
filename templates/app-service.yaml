@@ -1,0 +1,36 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'BTG Funds API Service'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: 'dev'
+  VPCStack:
+    Type: String
+  ECSStack:
+    Type: String
+  ECRStack:
+    Type: String
+  MongoDBStack:
+    Type: String
+  ApplicationPort:
+    Type: Number
+    Default: 80
+
+Resources:
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-btg-funds-api
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: 256
+      Memory: 512
+      ExecutionRoleArn: !GetAtt ECSStack.Outputs.ExecutionRoleArn
+      TaskRoleArn: !GetAtt ECSStack.Outputs.TaskRoleArn
+      ContainerDefinitions:
+        - Name: !Sub ${EnvironmentName}-btg-funds-api
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${ECRStack}:latest
+          PortMappings: 
+            - ContainerPort: !Ref ApplicationPort           

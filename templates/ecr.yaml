@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'ECR Repository for BTG Funds API'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: 'dev'
+
+Resources:
+  ECRRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${EnvironmentName}/btg-funds-api
+      ImageTagMutability: MUTABLE
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules": [
+              {
+                "rulePriority": 1,
+                "description": "Keep last 30 images",
+                "selection": {
+                  "tagStatus": "any",
+                  "countType": "imageCountMoreThan",
+                  "countNumber": 30
+                },
+                "action": {
+                  "type": "expire"
+                }
+              }
+            ]
+          }
+
+Outputs:
+  RepositoryUri:
+    Description: 'ECR Repository URI'
+    Value: !GetAtt ECRRepository.RepositoryUri
+
+  RepositoryName:
+    Description: 'ECR Repository Name'
+    Value: !Ref ECRRepository
+
+  StackName:
+    Description: 'Stack Name'
+    Value: !Sub ${AWS::StackName}
